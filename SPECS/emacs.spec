@@ -1,10 +1,13 @@
+# XCP-ng don't use any toolkit because it is used on text terminal
+%define toolkit no
+
 %undefine _hardened_build
 # This file is encoded in UTF-8.  -*- coding: utf-8 -*-
 Summary:        GNU Emacs text editor
 Name:           emacs
 Epoch:          1
 Version:        24.3
-Release:        20%{?dist}
+Release:        20.1%{?dist}
 License:        GPLv3+
 URL:            http://www.gnu.org/software/emacs/
 Group:          Applications/Editors
@@ -50,10 +53,15 @@ Patch100:       emacs-24.3-hunspell.patch
 # Fix for emacs bug #827033
 Patch101:       emacs-24.3-hunspell.2.patch
 
-
+BuildRequires:  gcc
 BuildRequires:  atk-devel cairo-devel freetype-devel fontconfig-devel dbus-devel giflib-devel glibc-devel libpng-devel
+# XCP-ng don't use any toolkit because it is used on text terminal
+%if "%{?toolkit:}" != "no"
 BuildRequires:  libjpeg-devel libtiff-devel libX11-devel libXau-devel libXdmcp-devel libXrender-devel libXt-devel
-BuildRequires:  libXpm-devel ncurses-devel xorg-x11-proto-devel zlib-devel gnutls-devel
+BuildRequires:  xorg-x11-proto-devel
+%endif
+BuildRequires:  libXpm-devel, ncurses-devel
+BuildRequires:  zlib-devel, gnutls-devel
 BuildRequires:  librsvg2-devel m17n-lib-devel libotf-devel ImageMagick-devel libselinux-devel
 BuildRequires:  GConf2-devel alsa-lib-devel gpm-devel liblockfile-devel libxml2-devel
 BuildRequires:  bzip2 cairo texinfo gzip desktop-file-utils
@@ -61,8 +69,11 @@ BuildRequires:  bzip2 cairo texinfo gzip desktop-file-utils
 BuildRequires:  gtk2-devel
 %else
 %if 0%{?rhel} == 7
+# XCP-ng don't use any toolkit because it is used on text terminal
+%if "%{?toolkit}" != "no"
 BuildRequires:  gtk3-devel
-BuildRequires:  python2-devel 
+%endif
+BuildRequires:  python2-devel
 # Buildrequire both python2 and python3 on systems containing both,
 # since below we turn off the brp-python-bytecompile script
 %else
@@ -281,10 +292,13 @@ export CFLAGS="-DMAIL_USE_LOCKF $RPM_OPT_FLAGS -O0"
 export CFLAGS="-DMAIL_USE_LOCKF $RPM_OPT_FLAGS"
 %endif
 
+# XCP-ng don't use any toolkit because it is used on text terminal
+%if "%{?toolkit:}" != "no"
 %if 0%{?rhel} == 6
 %define toolkit gtk
 %else
 %define toolkit gtk3
+%endif
 %endif
 
 %configure --with-dbus --with-gif --with-jpeg --with-png --with-rsvg \
@@ -510,6 +524,10 @@ update-desktop-database &> /dev/null || :
 %dir %{_datadir}/emacs/site-lisp/site-start.d
 
 %changelog
+* Fri Nov 27 2026 Philippe Coval <philippe.coval@vates.tech> - 1:24.3-20.1
+- Build only for text term
+- Rebuild on updated gnutls
+
 * Tue Sep 12 2017 Jan Synáček <jsynacek@redhat.com> - 1:24.3-20
 - fix unsafe enriched mode translations (#1490452)
 
